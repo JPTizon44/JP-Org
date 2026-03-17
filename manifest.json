@@ -1,6 +1,6 @@
 {
-  "name": "DaySync Organizer",
-  "short_name": "DaySync",
+  "name": "JP Sentinel",
+  "short_name": "JP Sentinel",
   "description": "Aplicativo para organização pessoal com notas e calendário.",
   "start_url": ".",
   "display": "standalone",
