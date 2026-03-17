@@ -1,15 +1,10 @@
 :root {
     /* Colors */
-    --bg-color: #f0f2f5;
-    --card-bg: #ffffff;
-    --text-main: #1d1d1f;
-    --text-muted: #86868b;
-    --primary: #007aff;
-    
-    /* Priorities */
-    --prior-emergencia: #ff3b30;
-    --prior-neutro: #34c759; /* or #007aff if blue preferred */
-    --prior-tranquilo: #34c759; /* let's fix: red(emergencia), blue(neutro), green(tranquilo) */
+    --bg-color: transparent;
+    --card-bg: rgba(10, 15, 10, 0.75); /* Dark semi-transparent matching sentinel vibe */
+    --text-main: #ffffff;
+    --text-muted: #a1a1aa;
+    --primary: #22c55e; /* Green to match */
     
     /* Updated Priority Colors */
     --color-emergencia: #ef4444; /* Red */
@@ -17,8 +12,8 @@
     --color-tranquilo: #22c55e; /* Green */
 
     --border-radius: 16px;
-    --shadow: 0 4px 12px rgba(0,0,0,0.05);
-    --shadow-hover: 0 8px 16px rgba(0,0,0,0.08);
+    --shadow: 0 4px 12px rgba(0, 255, 0, 0.05); /* Slight green glow */
+    --shadow-hover: 0 8px 16px rgba(0, 255, 0, 0.15);
 }
 
 * {
@@ -30,7 +25,11 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--bg-color);
+    background-color: #030a05;
+    background-image: url('background.jpg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     color: var(--text-main);
     line-height: 1.5;
     padding-bottom: 80px; /* space for scrolling */
@@ -39,6 +38,9 @@ body {
 /* Header & Calendar */
 .header {
     background-color: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(34, 197, 94, 0.1);
     padding: 20px 16px;
     border-bottom-left-radius: 24px;
     border-bottom-right-radius: 24px;
@@ -133,6 +135,9 @@ body {
 /* Cards */
 .card {
     background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(34, 197, 94, 0.2);
     border-radius: var(--border-radius);
     padding: 16px;
     box-shadow: var(--shadow);
@@ -199,9 +204,9 @@ body {
     justify-content: space-between;
     align-items: flex-start;
     padding: 12px;
-    background: var(--bg-color);
+    background: rgba(10, 15, 10, 0.5); /* semi-transparent for item inside card */
     border-radius: 12px;
-    border-left: 4px solid #ccc;
+    border-left: 4px solid #444;
     animation: slideIn 0.3s ease;
     gap: 12px;
 }
@@ -217,8 +222,8 @@ body {
 
 /* Done State */
 .item.done {
-    opacity: 0.6;
-    background: #f9f9fa;
+    opacity: 0.5;
+    background: rgba(0, 0, 0, 0.4);
     border-left-color: var(--text-muted);
 }
 
@@ -253,9 +258,19 @@ body {
     text-transform: uppercase;
 }
 
-.p-emergencia .item-badge { background: #fee2e2; color: var(--color-emergencia); }
-.p-neutro .item-badge { background: #dbeafe; color: var(--color-neutro); }
-.p-tranquilo .item-badge { background: #dcfce7; color: var(--color-tranquilo); }
+.item-time-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    margin-left: 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.1);
+    color: #e4e4e7;
+}
+
+.p-emergencia .item-badge { background: rgba(239,68,68,0.2); color: var(--color-emergencia); }
+.p-neutro .item-badge { background: rgba(59,130,246,0.2); color: var(--color-neutro); }
+.p-tranquilo .item-badge { background: rgba(34,197,94,0.2); color: var(--color-tranquilo); }
 
 .item-actions {
     display: flex;
@@ -352,19 +367,23 @@ body {
     font-weight: 500;
 }
 
-textarea {
+textarea, .time-input {
     width: 100%;
-    background: var(--bg-color);
-    border: 1px solid transparent;
+    background: rgba(10, 15, 10, 0.5); /* Ajustando cores pro dark mode */
+    border: 1px solid rgba(255,255,255,0.1);
     border-radius: 12px;
     padding: 12px;
     font-family: inherit;
     font-size: 1rem;
-    resize: none;
     color: var(--text-main);
+    color-scheme: dark; /* Faz o calendário do input text ser dark */
 }
 
-textarea:focus {
+textarea {
+    resize: none;
+}
+
+textarea:focus, .time-input:focus {
     outline: none;
     border-color: var(--primary);
 }

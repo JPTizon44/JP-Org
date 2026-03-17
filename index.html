@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JP Sentinel</title>
+    <title>JP SENTINEL</title>
     <!-- Favicon and PWA setup -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#f0f2f5">
@@ -37,6 +37,9 @@
             </button>
         </div>
         <div id="daily-progress" class="progress-text"></div>
+        <button id="btn-request-notify" class="action-btn" style="position:absolute; right:16px; top:12px; font-size:1.5rem; color:var(--primary); background:rgba(0,0,0,0.5); border-radius:12px; display:none;" aria-label="Ativar Notificações" onclick="app.requestNotificationPermission()">
+            <i class="ph ph-bell-ringing"></i>
+        </button>
     </header>
 
     <main class="container">
@@ -105,6 +108,11 @@
                 <div class="input-group">
                     <label for="item-text">Descrição</label>
                     <textarea id="item-text" rows="3" required placeholder="Digite aqui..."></textarea>
+                </div>
+
+                <div class="input-group" id="time-group">
+                    <label for="item-time">Horário da Notificação (Opcional)</label>
+                    <input type="time" id="item-time" class="time-input">
                 </div>
 
                 <div class="input-group">

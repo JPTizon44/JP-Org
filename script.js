@@ -5,7 +5,80 @@ const app = {
     init() {
         this.loadData();
         this.setupCalendar();
+        this.checkNotificationStatus();
         this.renderAll();
+        
+        // Setup local alarm checking every 30 seconds
+        setInterval(() => this.checkAlarms(), 30000);
+    },
+
+    // --- Notificações ---
+    checkNotificationStatus() {
+        const btn = document.getElementById('btn-request-notify');
+        if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+            btn.style.display = 'flex';
+        } else {
+            btn.style.display = 'none';
+        }
+    },
+
+    requestNotificationPermission() {
+        if (!('Notification' in window)) {
+            alert('Seu navegador não suporta notificações.');
+            return;
+        }
+        
+        Notification.requestPermission().then(permission => {
+            this.checkNotificationStatus();
+            if (permission === 'granted') {
+                this.showToast('Notificações ativadas com sucesso!');
+            }
+        });
+    },
+
+    checkAlarms() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        
+        const now = new Date();
+        const currentDateString = this.getDateString(now);
+        const currentTimeString = now.toTimeString().slice(0, 5); // HH:MM
+        
+        // Only trigger alarms for 'today' based on the system date
+        if (!this.data[currentDateString]) return;
+        const todayData = this.data[currentDateString];
+        
+        ['lembretes', 'notas', 'avisos'].forEach(cat => {
+            const items = todayData[cat];
+            items.forEach(item => {
+                // If it has a time, is not done, and the time matches now, and hasn't been notified yet
+                if (item.time && !item.isDone && item.time === currentTimeString && !item.notified) {
+                    this.triggerNotification(cat, item);
+                    item.notified = true; // mark as notified so it doesn't ring every 30 secs
+                    this.saveData();
+                }
+            });
+        });
+    },
+
+    triggerNotification(category, item) {
+        let iconHtml = category === 'lembretes' ? '🔔' : category === 'avisos' ? '⚠️' : '📝';
+        
+        const options = {
+            body: item.text,
+            icon: './icon.svg',
+            badge: './icon.svg',
+            vibrate: [200, 100, 200],
+            tag: item.id, // prevent duplicate notifications
+            data: { url: window.location.href }
+        };
+
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(registration => {
+                registration.showNotification(`${iconHtml} JP SENTINEL`, options);
+            });
+        } else {
+            new Notification(`${iconHtml} JP SENTINEL`, options);
+        }
     },
 
     // --- Persistência (localStorage) ---
@@ -134,10 +207,13 @@ const app = {
             const checkIcon = item.isDone ? 'ph-check-circle-fill' : 'ph-circle';
             const checkColor = item.isDone ? 'var(--color-tranquilo)' : 'currentColor';
 
+            const timeBadge = item.time ? `<span class="item-time-badge"><i class="ph ph-clock"></i> ${item.time}</span>` : '';
+
             div.innerHTML = `
                 <div class="item-content">
                     <div class="item-text">${this.escapeHTML(item.text)}</div>
                     <div class="item-badge">${item.priority}</div>
+                    ${timeBadge}
                 </div>
                 <div class="item-actions">
                     <button class="action-btn check" onclick="app.toggleDone('${category}', '${item.id}')" aria-label="Concluir" style="color: ${checkColor};">
@@ -179,6 +255,7 @@ const app = {
             if (item) {
                 document.getElementById('item-id').value = item.id;
                 document.getElementById('item-text').value = item.text;
+                document.getElementById('item-time').value = item.time || '';
                 document.querySelector(`input[name="priority"][value="${item.priority}"]`).checked = true;
             }
         }
@@ -200,6 +277,7 @@ const app = {
         const id = document.getElementById('item-id').value;
         const text = document.getElementById('item-text').value.trim();
         const priority = document.querySelector('input[name="priority"]:checked').value;
+        const time = document.getElementById('item-time').value;
 
         if (!text) return;
 
@@ -209,13 +287,17 @@ const app = {
             // Edit
             const itemIndex = dailyData[category].findIndex(i => i.id === id);
             if (itemIndex > -1) {
-                dailyData[category][itemIndex] = { ...dailyData[category][itemIndex], text, priority };
+                // If time changed, reset the notified flag so it can ring again
+                const oldItem = dailyData[category][itemIndex];
+                const resetNotified = oldItem.time !== time ? false : oldItem.notified;
+                
+                dailyData[category][itemIndex] = { ...oldItem, text, priority, time, notified: resetNotified };
                 this.showToast('Item atualizado');
             }
         } else {
             // Add (Generate simple unique ID)
             const newId = Date.now().toString(36) + Math.random().toString(36).substr(2);
-            dailyData[category].push({ id: newId, text, priority, isDone: false });
+            dailyData[category].push({ id: newId, text, priority, isDone: false, time, notified: false });
             this.showToast('Item adicionado');
         }
 
